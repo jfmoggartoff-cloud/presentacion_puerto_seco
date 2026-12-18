@@ -1,0 +1,26 @@
+/* =========================================================================
+   PROINVERSIÓN · Tema de marca oficial (Manual de Identidad 2024)
+   Se activa por presentación con  DECK.estilos = ['assets/marca-oficial.css']  en contenido.js.
+   - Tipografía Univia Pro (archivos locales en assets/fonts; funciona sin internet). Ver nota de licencia web en README.
+   - Rojo de pantalla #E1261D (accent del logo) y #C3261F para textos sobre fondo claro.
+   - Accent: paralelogramo grueso a 55,75°, con la misma forma que el del logo (sin barras finas decorativas).
+   ========================================================================= */
+@font-face { font-family: "Univia Pro"; src: url("fonts/UniviaPro-Book.ttf") format("truetype"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Univia Pro"; src: url("fonts/UniviaPro-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Univia Pro"; src: url("fonts/UniviaPro-Medium.ttf") format("truetype"); font-weight: 500 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Univia Pro"; src: url("fonts/UniviaPro-Bold.ttf") format("truetype"); font-weight: 700 900; font-style: normal; font-display: swap; }
+
+:root {
+  --rojo: #E1261D; --rojo2: #C3261F;
+  --tinta2: #575756; --tinta3: #7D7F80;
+  --f: "Univia Pro", "Poppins", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+/* Accent de los títulos del motor original: de barra inclinada a paralelogramo oficial */
+.sc-head .slash { width: 74px; height: 54px; transform: none; clip-path: polygon(50% 0, 100% 0, 50% 100%, 0 100%); background: var(--rojo); }
+.sc-head h2 { font-weight: 700; }
+/* Marca de agua de las escenas claras: accent oficial, a sangre abajo */
+.scene.light::after { right: 40px; bottom: -4px; width: 600px; height: 440px; transform: none; opacity: .05; clip-path: polygon(50% 0, 100% 0, 50% 100%, 0 100%); }
+.slash-xl { transform: none; width: 490px; height: 360px; clip-path: polygon(50% 0, 100% 0, 50% 100%, 0 100%); }
+.t-portada .slash-xl.in { transform: none; }
+/* Cortina: el barrido usa el ángulo oficial y sin franjas finas */
+#wipe::before, #wipe::after { display: none; }
