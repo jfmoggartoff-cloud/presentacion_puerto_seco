@@ -1,4 +1,4 @@
-/* VERSIÓN PÚBLICA generada con preparar_publico.ps1 el 18/12/2026 12:54: sin notas del presentador. No editar aquí: edite el contenido.js original y vuelva a generar. */
+/* VERSIÓN PÚBLICA generada con preparar_publico.ps1 el 22/12/2026 11:12: sin notas del presentador. No editar aquí: edite el contenido.js original y vuelva a generar. */
 /* =========================================================================
    CONTENIDO · Puerto Seco de San Román – Juliaca · diciembre 2026
    Fuente de verdad: «Puerto Seco de Juliaca.pptx» (7 láminas, en español). Inglés: traducción con el glosario institucional.
@@ -176,6 +176,42 @@ window.DECK = {
         { f: { es: 'Septiembre 2027', en: 'September 2027' }, t: { es: 'Buena Pro', en: 'Award' } },
         { f: { es: 'Octubre 2027', en: 'October 2027' }, t: { es: 'Firma de contrato', en: 'Contract signing' } }
       ]
+    },
+    {
+      id: 'demanda', capitulo: 'avance', tipo: 'acordeon', min: 2, transicion: 'disolver',
+      video: 'clip-f',
+      kicker: { es: 'Puerto Seco de San Román – Juliaca', en: 'San Román – Juliaca Dry Port' },
+      titulo: { es: 'Demanda y dimensionamiento', en: 'Demand and sizing' },
+      paneles: [
+        { icono: 'grafico', tipo: 'barras', t: { es: 'Demanda proyectada', en: 'Projected demand' }, unidad: { es: 'mil t/año', en: 'thousand t/year' }, clave: '439', claveL: { es: 'mil t/año<br>en 2055', en: 'kt/year<br>by 2055' },
+          filas: [
+            { a: '2028', v: 124, d: { es: 'Etapa inicial, sujeta a rampa de captación del modelo.', en: 'Initial stage, subject to the model’s ramp-up.' } },
+            { a: '2029', v: 251, d: { es: 'Crecimiento proyectado, aún no contrastado con la operación real.', en: 'Projected growth, not yet tested against actual operations.' } },
+            { a: '2032', v: 267, d: { es: 'Referencia para accesos, patio de espera y servicios de transferencia.', en: 'Reference for access roads, waiting yard and transfer services.' } },
+            { a: '2040', v: 318, d: { es: 'Necesidad potencial de ampliar infraestructura si se verifica la demanda.', en: 'Potential need to expand infrastructure if demand is confirmed.' } },
+            { a: '2055', v: 439, d: { es: 'Horizonte de expansión; integración internacional condicionada.', en: 'Expansion horizon; international integration is conditional.' } }] },
+        { icono: 'agricultura', tipo: 'composicion', t: { es: 'Composición de la carga', en: 'Cargo mix' }, clave: { es: '60.1 %', en: '60.1%' }, claveL: { es: 'granel y<br>agro', en: 'bulk and<br>agro' },
+          partes: [
+            { v: 60.1, c: '#E1261D', t: { es: 'Granel seco y agroindustrial', en: 'Dry bulk and agro-industrial' } },
+            { v: 38.3, c: '#575756', t: { es: 'Carga general e industrial', en: 'General and industrial cargo' } },
+            { v: 1.7, c: '#9FA1A2', t: { es: 'Carga contenerizada', en: 'Containerized cargo' } }],
+          chipsT: { es: 'Principales productos considerados', en: 'Main products considered' },
+          chips: [{ es: 'Soya y derivados', en: 'Soy and by-products' }, { es: 'Fertilizantes', en: 'Fertilizers' }, { es: 'Acero', en: 'Steel' }, { es: 'Cerámicos', en: 'Ceramics' }, { es: 'Materiales de construcción', en: 'Construction materials' }] },
+        { icono: 'vial', tipo: 'dato', t: { es: 'Accesibilidad vial', en: 'Road access' }, clave: '≈ 37', claveL: { es: 'camiones<br>al día', en: 'trucks<br>per day' },
+          v: 37, l: { es: 'visitas diarias de camiones, aproximadamente, en 2032', en: 'truck visits per day, approximately, in 2032' },
+          listaT: { es: 'Referencia inicial para analizar los requerimientos de:', en: 'Initial reference to assess the requirements for:' },
+          lista: [
+            { icono: 'vial', t: { es: 'Accesibilidad vial', en: 'Road access' } },
+            { icono: 'transporte', t: { es: 'Circulación de vehículos pesados', en: 'Heavy vehicle circulation' } },
+            { icono: 'engranaje', t: { es: 'Servicios de apoyo al transporte', en: 'Transport support services' } }] },
+        { icono: 'region', tipo: 'areas', t: { es: 'Dimensionamiento', en: 'Site sizing' }, clave: '52 ha', claveL: { es: 'ámbito<br>referencial', en: 'reference<br>area' },
+          items: [
+            { v: 52, u: 'ha', c: '#D3D3D3', t: { es: 'Ámbito territorial referencial del proyecto, en Yocara–Cambraca.', en: 'Project’s reference area, in Yocara–Cambraca.' } },
+            { v: 5, u: 'ha', pre: '≈ ', c: '#575756', t: { es: 'Terreno operativo de referencia, con reserva de crecimiento.', en: 'Reference operating site, including room for growth.' } },
+            { v: 2.5, u: 'ha', pre: '≈ ', c: '#E1261D', t: { es: 'Recinto funcional útil propuesto por INFRAPLAN para 2032.', en: 'Usable functional precinct proposed by INFRAPLAN for 2032.' } }],
+          pie: { es: 'La delimitación definitiva, el emplazamiento de las instalaciones y la eventual infraestructura ferroviaria se precisarán en las siguientes etapas técnicas.', en: 'Final boundaries, the location of facilities and any railway infrastructure will be defined in the next technical stages.' } }
+      ],
+      nota: { es: 'Fuente: INFRAPLAN (2026), Entregable N.º 3 del Estudio de Demanda de Carga Potencial. Escenario central, sujeto a los supuestos del estudio.', en: 'Source: INFRAPLAN (2026), Deliverable No. 3 of the Potential Cargo Demand Study. Central scenario, subject to the study’s assumptions.' }
     },
     {
       id: 'modelo-infraplan', capitulo: 'avance', tipo: 'imagen', min: 0, respaldo: true,

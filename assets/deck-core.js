@@ -663,6 +663,32 @@
       ${s.items.map((h, k) => `<div class="ht-i" data-on="${k}"${A(k, 'up', k ? 0 : 400)}><span class="ht-dot"></span><b class="ht-f">${T(h.f)}</b><h3>${T(h.t)}</h3>${h.d ? `<p>${T(h.d)}</p>` : ''}</div>`).join('')}
     </div>${nota(s)}` };
 
+  /* ACORDEÓN: 2 a 4 ficheros horizontales para reunir información densa en una sola escena
+     Campos: video|img, titulo, kicker, nota, paneles: [{ icono, t, clave, claveL, tipo, pie, ... }]
+       tipo 'barras': unidad, filas: [{ a, v, d }]            tipo 'composicion': partes: [{ v, t, c }], chipsT, chips
+       tipo 'dato':   v, l, listaT, lista: [{ icono, t }]     tipo 'areas': items: [{ v, u, t, c }] (de mayor a menor, a escala)
+     Pasos: un fichero por clic. */
+  const FICHERO = {
+    barras: (p) => { const max = Math.max(...p.filas.map((x) => x.v));
+      return `<div class="ac-b">${p.filas.map((x, k) => { const w = x.v / max * 100; return `<div><b>${T(x.a)}</b><i style="--w:${w.toFixed(1)}%;--d:${250 + k * 90}ms"><em${w < 18 ? ' class="fuera"' : ''}>${fmt(x.v)}</em></i><span>${T(x.d)}</span></div>`; }).join('')}</div>`; },
+    composicion: (p) => `<div class="ac-comp">${p.partes.map((x, k) => `<i style="--v:${x.v};--c:${x.c};--d:${250 + k * 120}ms"></i>`).join('')}</div>
+      <div class="ac-ley">${p.partes.map((x) => `<div><i style="--c:${x.c}"></i><b>${fmt(x.v, 1)}${L(' %', '%')}</b><p>${T(x.t)}</p></div>`).join('')}</div>
+      <div class="ac-pie"><p>${T(p.chipsT)}</p><div class="ac-chips">${p.chips.map((x) => `<span>${T(x)}</span>`).join('')}</div></div>`,
+    dato: (p) => `<div class="ac-dato"><b>${fmt(p.v)}</b><p>${T(p.l)}</p></div>
+      <div class="ac-pie"><p>${T(p.listaT)}</p><ul class="ac-lista">${p.lista.map((x) => `<li>${icon(x.icono)}${T(x.t)}</li>`).join('')}</ul></div>`,
+    areas: (p) => { const max = p.items[0].v;
+      return `<div class="ac-area"><svg viewBox="0 0 100 100" aria-hidden="true">${p.items.map((x) => { const l = Math.sqrt(x.v / max) * 100; return `<rect x="0" y="${(100 - l).toFixed(2)}" width="${l.toFixed(2)}" height="${l.toFixed(2)}" rx="1" fill="${x.c}"/>`; }).join('')}</svg>
+      <ul>${p.items.map((x) => `<li style="--c:${x.c}"><b>${x.pre || ''}${fmt(x.v, x.v % 1 ? 1 : 0)} ${T(x.u)}</b><span>${T(x.t)}</span></li>`).join('')}</ul></div>`; }
+  };
+  R.acordeon = { dark: true, html: (s) => `
+    ${media(s, 'total')}${headV(s, true)}${logoSvg(true)}
+    <div class="ac">${s.paneles.map((p, k) => `
+      <article class="ac-p" data-on="${k}" data-goto-step="${k}"${A(0, 'up', k * 90)}>
+        <div class="ac-lomo"><span class="ac-ic">${icon(p.icono)}</span><b>${T(p.t)}</b><span>${T(p.clave)}<small>${T(p.claveL)}</small></span></div>
+        <div class="ac-c"><h3>${icon(p.icono)}${T(p.t)}${p.unidad ? `<small>${T(p.unidad)}</small>` : ''}</h3>${FICHERO[p.tipo](p)}${p.pie ? `<p class="ac-pie">${T(p.pie)}</p>` : ''}</div>
+      </article>`).join('')}
+    </div>${nota(s)}` };
+
   /* IMAGEN: una imagen enmarcada (material de respaldo: capturas, infografías originales)
      Campos: titulo, sub, img, nota */
   R.imagen = { dark: false, html: (s) => `

@@ -75,7 +75,7 @@
   }
   function setStep(sec, k, animate) {
     if (!sec) return;
-    if (!animate) stage.classList.add('instant');
+    if (!animate) sec.classList.add('instant');
     sec.dataset.s = k;
     $$('[data-rv]', sec).forEach((el) => {
       const want = +el.dataset.step <= k, has = el.classList.contains('in');
@@ -85,21 +85,30 @@
       } else if (!want && has) el.classList.remove('in');
     });
     $$('[data-on]', sec).forEach((el) => el.classList.toggle('on', +el.dataset.on === k));
-    if (!animate) { void sec.offsetWidth; requestAnimationFrame(() => stage.classList.remove('instant')); }
+    if (!animate) { void sec.offsetWidth; requestAnimationFrame(() => sec.classList.remove('instant')); }
   }
-  function resetScene(sec) { stage.classList.add('instant'); $$('[data-rv].in', sec).forEach((e) => e.classList.remove('in')); void sec.offsetWidth; stage.classList.remove('instant'); }
+  function resetScene(sec) { sec.classList.add('instant'); $$('[data-rv].in', sec).forEach((e) => e.classList.remove('in')); void sec.offsetWidth; sec.classList.remove('instant'); }
 
   /* ---------- Transiciones narrativas ---------- */
   const EASE = 'cubic-bezier(.65,0,.35,1)';
-  function transition(oldEl, newEl, type, dir, done) {
+  let enCurso = null;   // cierra de inmediato la transición en marcha
+  function transition(oldEl, newEl, type, dir) {
     const fwd = dir >= 0;
     newEl.classList.add('active'); newEl.setAttribute('aria-hidden', 'false');
     if (oldEl) { oldEl.classList.add('leaving'); oldEl.setAttribute('aria-hidden', 'true'); }
-    let closed = false;
-    const finish = () => { if (closed) return; closed = true; if (oldEl) oldEl.classList.remove('active', 'leaving'); newEl.style.visibility = ''; stage.classList.remove('wiping'); done && done(); };
+    let closed = false; const anims = [], relojes = [];
+    const finish = () => {
+      if (closed) return; closed = true;
+      relojes.forEach(clearTimeout); anims.forEach((x) => { try { x.cancel(); } catch (e) {} });
+      if (oldEl) oldEl.classList.remove('active', 'leaving');
+      newEl.style.visibility = ''; stage.classList.remove('wiping', 'wipe-acento');
+      if (enCurso === finish) enCurso = null;
+    };
     if (!oldEl || reduce || PREVIEW) { finish(); return; }
-    setTimeout(finish, 1700); // respaldo: si la ventana está en segundo plano el navegador pausa las animaciones
-    const anim = (el, kf, o) => el.animate(kf, Object.assign({ duration: 800, easing: EASE, fill: 'both' }, o));
+    enCurso = finish;
+    relojes.push(setTimeout(finish, 1700)); // respaldo: si la ventana está en segundo plano el navegador pausa las animaciones
+    const anim = (el, kf, o) => { const x = el.animate(kf, Object.assign({ duration: 800, easing: EASE, fill: 'both' }, o)); anims.push(x); return x; };
+    const fin = (...l) => Promise.all(l.map((x) => x.finished)).then(finish, () => {});   // una animación cancelada rechaza su promesa: se ignora
     let a, b;
     switch (type) {
       case 'cortina': { // barrido diagonal rojo de la marca
@@ -107,8 +116,8 @@
         stage.classList.add('wiping');
         newEl.style.visibility = 'hidden';
         const wa = anim(w, [{ transform: `translateX(${fwd ? '-130%' : '130%'}) skewX(-18deg)` }, { transform: 'translateX(0) skewX(-18deg)' }, { transform: `translateX(${fwd ? '130%' : '-130%'}) skewX(-18deg)` }], { duration: 1100, easing: 'cubic-bezier(.7,0,.3,1)' });
-        setTimeout(() => { newEl.style.visibility = ''; oldEl.classList.remove('active'); }, 520);
-        wa.finished.then(() => { wa.cancel(); finish(); });
+        relojes.push(setTimeout(() => { newEl.style.visibility = ''; oldEl.classList.remove('active'); }, 520));
+        fin(wa);
         return;
       }
       case 'acento': { // barrido con el accent oficial (paralelogramo a 55,75°)
@@ -116,10 +125,13 @@
         stage.classList.add('wiping', 'wipe-acento');
         newEl.style.visibility = 'hidden';
         const wa = anim(w, [{ transform: `translateX(${fwd ? '-150%' : '150%'}) skewX(-34.25deg)` }, { transform: 'translateX(0) skewX(-34.25deg)' }, { transform: `translateX(${fwd ? '150%' : '-150%'}) skewX(-34.25deg)` }], { duration: 1150, easing: 'cubic-bezier(.7,0,.3,1)' });
-        setTimeout(() => { newEl.style.visibility = ''; oldEl.classList.remove('active'); }, 560);
-        wa.finished.then(() => { wa.cancel(); stage.classList.remove('wipe-acento'); finish(); });
+        relojes.push(setTimeout(() => { newEl.style.visibility = ''; oldEl.classList.remove('active'); }, 560));
+        fin(wa);
         return;
       }
+      case 'rapida':   // avance rápido: fundido corto, sin barridos ni escalas
+        fin(anim(newEl, [{ opacity: 0 }, { opacity: 1 }], { duration: 170, easing: 'ease-out' }));
+        return;
       case 'disolver': // fundido cruzado largo, sin desplazamiento: continuidad entre escenas con video
         a = anim(oldEl, [{ transform: 'scale(1)' }, { transform: 'scale(1.025)' }], { duration: 1100, easing: 'ease-in-out' });   // la anterior queda debajo: sin «bajón» a negro
         b = anim(newEl, [{ opacity: 0, transform: 'scale(1.035)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 1100, easing: 'cubic-bezier(.22,.61,.36,1)' });
@@ -144,7 +156,7 @@
         a = anim(oldEl, [{ opacity: 1 }, { opacity: 0 }], { duration: 500 });
         b = anim(newEl, [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 750, delay: 150 });
     }
-    Promise.all([a.finished, b.finished]).then(() => { a.cancel(); b.cancel(); finish(); });
+    fin(a, b);
   }
 
   /* ---------- Video de fondo (escenas con `video`) ----------
@@ -179,44 +191,51 @@
     v.remove(); h.classList.remove('fin');
   }
   const siguiente = (i) => { for (let j = i + 1; j < built.length; j++) if (!built[j].s.respaldo) return j; return -1; };
-  let limpieza = null;
-  function videos(i) {
+  let tVideo = null, tPre = null;
+  const soloVideos = (...idx) => built.forEach((b, k) => { if (!idx.includes(k)) videoOff(sceneEl(k)); });
+  /* prisa: el usuario avanza rápido. No se carga ni se reproduce nada hasta que se detiene en una escena;
+     mientras tanto se ve la imagen fija, y el video entra con un fundido suave. */
+  function videos(i, prisa) {
     if (!CON_VIDEO) return;
-    const next = siguiente(i);
-    let saliendo = false;
-    built.forEach((b, k) => {
-      const sec = sceneEl(k); if (!hostOf(sec)) return;
-      if (k === i) videoPlay(sec);
-      else if (k === next) { const v = videoPrep(sec); if (v && !v.paused) { v.pause(); try { v.currentTime = 0; } catch (e) {} } }
-      else if (sec.classList.contains('leaving') || sec.classList.contains('active')) saliendo = true;   // sigue visible durante la transición
-      else videoOff(sec);
-    });
-    // Al terminar la transición, solo quedan la escena actual (en curso) y la siguiente (precargada)
-    clearTimeout(limpieza);
-    if (saliendo) limpieza = setTimeout(() => {
-      const cur = st.i, nx = siguiente(cur);
-      built.forEach((b, k) => { if (k !== cur && k !== nx) videoOff(sceneEl(k)); });
-    }, 1800);
+    clearTimeout(tVideo); clearTimeout(tPre);
+    const sec = sceneEl(i), h = hostOf(sec), nx0 = prisa ? -1 : siguiente(i);
+    built.forEach((b, k) => { const x = sceneEl(k); if (k !== i && k !== nx0 && !x.classList.contains('active')) videoOff(x); });   // no se acumulan videos en segundo plano
+    if (h && !prisa && h.querySelector('video')) videoPlay(sec);
+    else if (h) tVideo = setTimeout(() => {
+      if (st.i !== i) return;
+      h.classList.add('entra'); videoPrep(sec); videoPlay(sec);
+      const v = h.querySelector('video'), ver = () => h.classList.remove('entra');
+      v.addEventListener('playing', ver, { once: true }); setTimeout(ver, 1500);
+    }, prisa ? 350 : 0);
+    // La siguiente se precarga recién al terminar la transición, para que no le quite fluidez
+    tPre = setTimeout(() => { const nx = siguiente(st.i); soloVideos(st.i, nx); if (nx >= 0) videoPrep(sceneEl(nx)); }, 1300);
   }
 
+  let ultimoAvance = 0;
   function show(i, step, animate) {
-    const oldI = st.i, oldEl = stage.querySelector('.scene.active'), newEl = sceneEl(i);
+    const oldI = st.i, newEl = sceneEl(i);
     if (!newEl) return;
-    if (oldEl === newEl) { setStep(newEl, step, animate); return; }
+    clearTimeout(busy);                                    // un paso pendiente ya no debe pisar al nuevo
+    const ahora = performance.now(), seguido = ahora - ultimoAvance < 600; ultimoAvance = ahora;
+    if (newEl.classList.contains('active') && !newEl.classList.contains('leaving')) {
+      if (enCurso) enCurso();  // clic antes de que termine la entrada: se completa y sigue el paso
+      setStep(newEl, step, animate); return;
+    }
+    const prisa = animate && (seguido || !!enCurso);       // avances seguidos, o antes de que terminara la transición anterior
+    if (enCurso) enCurso();                                // cerrar la anterior: nunca quedan dos transiciones ni escenas encimadas
+    const oldEl = stage.querySelector('.scene.active');
     const s = built[i].s;
-    const type = s.transicion || (s.tipo === 'capitulo' ? 'cortina' : 'fundido');
+    const type = prisa ? 'rapida' : s.transicion || (s.tipo === 'capitulo' ? 'cortina' : 'fundido');
     resetScene(newEl);
     const dir = i >= oldI ? 1 : -1;
-    if (busy) { clearTimeout(busy); }
     transition(animate ? oldEl : null, newEl, type, dir);
     if (!animate && oldEl) { oldEl.classList.remove('active', 'leaving'); oldEl.setAttribute('aria-hidden', 'true'); }
-    const delay = !animate ? 0 : type === 'cortina' ? 650 : type === 'empuje' ? 380 : 260;
+    const delay = !animate || prisa ? 0 : type === 'cortina' ? 650 : type === 'empuje' ? 380 : 260;
     if (delay) { setStep(newEl, -1, false); busy = setTimeout(() => setStep(newEl, step, true), delay); }
-    else setStep(newEl, step, animate);
+    else setStep(newEl, step, animate && !prisa);
     prep(i + 1);
-    videos(i);
-  }
-  function prep(i) { $$('.scene.prep', stage).forEach((e) => e.classList.remove('prep')); const n = sceneEl(i); if (n && !n.classList.contains('active')) n.classList.add('prep'); }
+    videos(i, prisa);
+  }  function prep(i) { $$('.scene.prep', stage).forEach((e) => e.classList.remove('prep')); const n = sceneEl(i); if (n && !n.classList.contains('active')) n.classList.add('prep'); }
 
   /* ---------- Estado ---------- */
   function apply(ns, animate = true) {
@@ -300,6 +319,8 @@
   addEventListener('keydown', (e) => {
     if (PREVIEW || e.target.closest('input,textarea')) return;
     const k = e.key;
+    if (k === 'Tab') { wake(); return; }
+    if ((k === ' ' || k === 'Enter') && !num && e.target.closest('button')) { wake(); return; }   // botón enfocado con Tab: actúa el botón, no «avanzar»
     if (['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowDown', 'n', 'N'].includes(k)) {
       if (k === 'Enter' && num) { goto(+num - 1); num = ''; e.preventDefault(); return; }
       e.preventDefault(); next();
@@ -329,6 +350,11 @@
   addEventListener('touchcancel', () => { tx = null; }, { passive: true });
 
   /* ---------- Interfaz: idioma, progreso, pantalla completa ---------- */
+  let idle;
+  function wake() {   // muestra los controles y los oculta tras 2,6 s sin mover el mouse (salvo que el puntero esté sobre la barra)
+    document.body.classList.remove('idle'); clearTimeout(idle);
+    idle = setTimeout(function ocultar() { if ($('#navm:hover')) { idle = setTimeout(ocultar, 1000); return; } document.body.classList.add('idle'); }, 2600);
+  }
   function updateChrome() {
     if (PREVIEW || !built.length) return;
     $$('#lang button').forEach((b) => b.classList.toggle('on', b.dataset.l === st.lang));
@@ -349,15 +375,24 @@
       el.style.setProperty('--p', isCur ? ((pos + 1) / scenes.length * 100) + '%' : (passed ? '100%' : '0%'));
     });
     document.body.classList.toggle('on-dark', !!built[st.i].dark);
-    const mc = $('#mcont'); if (mc) mc.textContent = (st.i + 1) + ' / ' + built.length;
+    // Barra flotante: posición dentro de la secuencia (sin contar las escenas de respaldo) y flechas inactivas en los extremos
+    const es = st.lang === 'es', princ = built.filter((b) => !b.s.respaldo);
+    const mc = $('#mcont'); if (mc) mc.textContent = built[st.i].s.respaldo ? (es ? 'Respaldo' : 'Backup') : (princ.indexOf(built[st.i]) + 1) + ' / ' + princ.length;
+    [['#mprev', 'prev', es ? 'Anterior' : 'Previous'], ['#mnext', 'next', es ? 'Siguiente' : 'Next']].forEach(([id, dir, txt]) => {
+      const b = $(id); if (!b) return; b.title = txt; b.setAttribute('aria-label', txt); b.disabled = !P.nav[dir](st, built);
+    });
+    const nv = $('#navm'); if (nv) nv.setAttribute('aria-label', es ? 'Navegación' : 'Navigation');
     const gi = $('#girar span'); if (gi) gi.textContent = st.lang === 'es' ? 'Gire el teléfono para verla más grande' : 'Turn your phone sideways for a larger view';
   }
   if (!PREVIEW) {
     $$('#lang button').forEach((b) => b.addEventListener('click', () => { if (b.dataset.l !== st.lang) toggleLang(); }));
     $('#fs') && $('#fs').addEventListener('click', fullscreen);
     $('#ov') && $('#ov').addEventListener('click', toggleOverview);
-    let idle; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 2600); };
-    addEventListener('mousemove', wake); addEventListener('touchstart', wake, { passive: true }); wake();
+    let mx = null, my = null;   // el navegador puede emitir mousemove sin que el mouse se mueva (al cambiar de escena): se ignora
+    addEventListener('mousemove', (e) => { if (e.screenX === mx && e.screenY === my) return; mx = e.screenX; my = e.screenY; wake(); });
+    // Tras un clic de mouse se suelta el foco, para que Espacio y Enter sigan avanzando
+    addEventListener('click', (e) => { const b = e.detail > 0 && e.target.closest('button'); if (b) b.blur(); }, true);
+    addEventListener('touchstart', wake, { passive: true }); wake();
     $('#mprev') && $('#mprev').addEventListener('click', (e) => { e.stopPropagation(); prev(); wake(); });
     $('#mnext') && $('#mnext').addEventListener('click', (e) => { e.stopPropagation(); next(); wake(); });
     stage.addEventListener('dblclick', (e) => { if (!e.target.closest('[data-ui],[data-goto-step],button')) fullscreen(); });
