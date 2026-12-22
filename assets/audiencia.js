@@ -403,7 +403,7 @@
   function openOverview() {
     const ov = $('#overview'); if (!ov) return;
     if (ov.dataset.lang !== st.lang) {
-      ov.innerHTML = '<div class="ov-grid">' + built.map((b) => `<button class="ov-t${b.s.respaldo ? ' resp' : ''}" data-i="${b.i}"><div class="ov-s"><section class="scene active all-in t-${b.s.tipo} ${b.dark ? 'dark' : 'light'}">${b.html}</section></div><span>${b.i + 1}. ${P.esc(P.T(b.s.titulo || b.s.titulo2 || ''))}${b.s.respaldo ? ' · ' + (st.lang === 'es' ? 'respaldo' : 'backup') : ''}</span></button>`).join('') + '</div>';
+      ov.innerHTML = '<div class="ov-grid">' + built.filter((b) => !b.s.respaldo).map((b) => `<button class="ov-t${b.s.respaldo ? ' resp' : ''}" data-i="${b.i}"><div class="ov-s"><section class="scene active all-in t-${b.s.tipo} ${b.dark ? 'dark' : 'light'}">${b.html}</section></div><span>${b.i + 1}. ${P.esc(P.T(b.s.titulo || b.s.titulo2 || ''))}${b.s.respaldo ? ' · ' + (st.lang === 'es' ? 'respaldo' : 'backup') : ''}</span></button>`).join('') + '</div>';
       $$('[data-rv]', ov).forEach((e) => e.classList.add('in'));   // estado final completo, incluidas las listas y tablas internas
       ov.dataset.lang = st.lang;
       $$('.ov-t', ov).forEach((t) => t.addEventListener('click', () => { closeOverview(); goto(+t.dataset.i); }));
@@ -472,12 +472,14 @@
      Se arma un contenedor #print con todas las escenas y se usa la impresión del navegador («Guardar como PDF»):
      texto seleccionable, vectores nítidos y sin librerías externas. */
   const SIN_ON = new Set(['corredores', 'zonas']);               // en estas escenas no se resalta ningún elemento
+  // Las escenas de respaldo quedan fuera del PDF, salvo que contenido.js indique pdfConRespaldo: true
+  const enPDF = () => built.filter((b) => !b.s.respaldo || DECK.pdfConRespaldo);
   function construirImpresion() {
     P.setLang(st.lang);
     let cont = document.getElementById('print');
     if (!cont) { cont = document.createElement('div'); cont.id = 'print'; document.body.appendChild(cont); }
     const paginas = [];
-    built.forEach((b) => {
+    enPDF().forEach((b) => {
       const multi = b.s.tipo === 'explorador' && b.s.grupos.length > 1;
       (multi ? b.s.grupos.map((g, k) => ({ g: k, f: '*' })) : [{ f: '*' }]).forEach((u) => paginas.push({ b, u }));
     });
@@ -520,7 +522,7 @@
   async function descargarPDF() {
     if (imprimiendo || !listo) return; imprimiendo = true;
     const aviso = $('#pdfAviso');
-    if (aviso) { aviso.innerHTML = st.lang === 'es' ? '<b>Preparando el PDF…</b><span>Cargando las imágenes de las ' + built.length + ' escenas. Luego, en el cuadro que se abrirá, elija «Guardar como PDF».</span>' : '<b>Preparing the PDF…</b><span>Loading the images of all ' + built.length + ' scenes. Then, in the dialog, choose “Save as PDF”.</span>'; aviso.classList.add('on', 'cubre'); }
+    if (aviso) { aviso.innerHTML = st.lang === 'es' ? '<b>Preparando el PDF…</b><span>Cargando las imágenes de las ' + enPDF().length + ' escenas. Luego, en el cuadro que se abrirá, elija «Guardar como PDF».</span>' : '<b>Preparing the PDF…</b><span>Loading the images of all ' + enPDF().length + ' scenes. Then, in the dialog, choose “Save as PDF”.</span>'; aviso.classList.add('on', 'cubre'); }
     const cont = construirImpresion();
     cont.classList.add('preparando');                 // dibujado (fuera de la vista): fuerza la descarga de las fotos de fondo
     await esperarImagenes(cont);
