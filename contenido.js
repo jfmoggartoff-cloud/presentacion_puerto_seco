@@ -1,4 +1,4 @@
-/* VERSIÓN PÚBLICA generada con preparar_publico.ps1 el 22/12/2026 11:12: sin notas del presentador. No editar aquí: edite el contenido.js original y vuelva a generar. */
+/* VERSIÓN PÚBLICA generada con preparar_publico.ps1 el 22/12/2026 11:29: sin notas del presentador. No editar aquí: edite el contenido.js original y vuelva a generar. */
 /* =========================================================================
    CONTENIDO · Puerto Seco de San Román – Juliaca · diciembre 2026
    Fuente de verdad: «Puerto Seco de Juliaca.pptx» (7 láminas, en español). Inglés: traducción con el glosario institucional.
@@ -213,14 +213,6 @@ window.DECK = {
       ],
       nota: { es: 'Fuente: INFRAPLAN (2026), Entregable N.º 3 del Estudio de Demanda de Carga Potencial. Escenario central, sujeto a los supuestos del estudio.', en: 'Source: INFRAPLAN (2026), Deliverable No. 3 of the Potential Cargo Demand Study. Central scenario, subject to the study’s assumptions.' }
     },
-    {
-      id: 'modelo-infraplan', capitulo: 'avance', tipo: 'imagen', min: 0, respaldo: true,
-      titulo: { es: 'Modelo logístico del estudio de demanda', en: 'Demand study logistics model' },
-      sub: { es: 'INFRAPLAN · Juliaca: mercado, demanda y desarrollo funcional', en: 'INFRAPLAN · Juliaca: market, demand and functional development' },
-      img: 'modelo-infraplan.jpg',
-      nota: { es: 'Captura de la herramienta de análisis del consultor (interfaz en español).', en: 'Screenshot of the consultant’s analysis tool (interface in Spanish).' }
-    },
-
     /* ======================= CIERRE ======================= */
     {
       id: 'cierre', capitulo: 'cierre', tipo: 'heroe', min: 0.5, transicion: 'disolver',
@@ -229,6 +221,15 @@ window.DECK = {
       kicker: { es: 'Puerto Seco de San Román – Juliaca', en: 'San Román – Juliaca Dry Port' },
       titulo1: { es: 'Gracias', en: 'Thank you' },
       contacto: { lineas: ['Calle Manuel Gonzales Olaechea 177', 'San Isidro, Lima', 'T: +51 1 200 1200 Anx 1201'], web: 'investinperu.pe' }
+    },
+
+    /* ======================= RESPALDO (fuera de la secuencia) ======================= */
+    {
+      id: 'modelo-infraplan', capitulo: 'cierre', tipo: 'imagen', min: 0, respaldo: true,
+      titulo: { es: 'Modelo logístico del estudio de demanda', en: 'Demand study logistics model' },
+      sub: { es: 'INFRAPLAN · Juliaca: mercado, demanda y desarrollo funcional', en: 'INFRAPLAN · Juliaca: market, demand and functional development' },
+      img: 'modelo-infraplan.jpg',
+      nota: { es: 'Captura de la herramienta de análisis del consultor (interfaz en español).', en: 'Screenshot of the consultant’s analysis tool (interface in Spanish).' }
     }
   ]
 };

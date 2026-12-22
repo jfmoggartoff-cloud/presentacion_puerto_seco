@@ -326,7 +326,7 @@
       e.preventDefault(); next();
     } else if (['ArrowLeft', 'PageUp', 'Backspace', 'ArrowUp', 'p', 'P'].includes(k)) { e.preventDefault(); prev(); }
     else if (k === 'Home') goto(0);
-    else if (k === 'End') goto(built.length - 1);
+    else if (k === 'End') goto(built.reduce((u, b) => (b.s.respaldo ? u : b.i), 0));   // última de la secuencia, sin contar respaldos
     else if (k === 'l' || k === 'L') toggleLang();
     else if (k === 'b' || k === 'B' || k === '.') toggleBlack();
     else if (k === 'f' || k === 'F' || k === 'F5') { e.preventDefault(); fullscreen(); }
@@ -404,6 +404,7 @@
     const ov = $('#overview'); if (!ov) return;
     if (ov.dataset.lang !== st.lang) {
       ov.innerHTML = '<div class="ov-grid">' + built.map((b) => `<button class="ov-t${b.s.respaldo ? ' resp' : ''}" data-i="${b.i}"><div class="ov-s"><section class="scene active all-in t-${b.s.tipo} ${b.dark ? 'dark' : 'light'}">${b.html}</section></div><span>${b.i + 1}. ${P.esc(P.T(b.s.titulo || b.s.titulo2 || ''))}${b.s.respaldo ? ' · ' + (st.lang === 'es' ? 'respaldo' : 'backup') : ''}</span></button>`).join('') + '</div>';
+      $$('[data-rv]', ov).forEach((e) => e.classList.add('in'));   // estado final completo, incluidas las listas y tablas internas
       ov.dataset.lang = st.lang;
       $$('.ov-t', ov).forEach((t) => t.addEventListener('click', () => { closeOverview(); goto(+t.dataset.i); }));
     }

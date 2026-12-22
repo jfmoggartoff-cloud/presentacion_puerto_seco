@@ -37,7 +37,7 @@ body { touch-action: manipulation; overscroll-behavior: none; }
 [data-rv].in { opacity: 1; transform: none; }
 [data-rv="wipe"].in, [data-rv="reveal"].in { clip-path: inset(0 0 0 0); }
 .instant [data-rv], .instant [data-rv] * { transition: none !important; }
-.all-in [data-rv] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+.all-in [data-rv], .all-in [data-rv] * { transition: none !important; }   /* miniaturas: estado final (openOverview agrega .in a cada elemento); sin tocar clip-path, que da forma al accent */
 .all-in .bar { transform: none !important; } .all-in .line { stroke-dashoffset: 0 !important; }
 
 /* ---------- Comunes ---------- */
